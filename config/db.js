@@ -9,7 +9,7 @@ const db_connection = async () => {
     const db = process.env.DB;
 
     if (!db) {
-      throw new error("error in connection string");
+      throw new Error("error in connection string");
     }
 
     if (mongoose.connection.readyState === 1) {
@@ -17,7 +17,7 @@ const db_connection = async () => {
     }
 
     if (cashed_connection) {
-      return mongoose.connection;
+      return cashed_connection;
     }
 
     cashed_connection = mongoose
@@ -32,10 +32,11 @@ const db_connection = async () => {
         return mongoose.connection;
       })
       .catch((e) => {
-        cashed_connection = null;
-        console.log(e.message);
-        throw new error();
+        console.log("DB connection failed", e.message);
+        return null
       });
+
+      return await cashed_connection;
   } catch (e) {
     console.log(`DB disconnected due to  ${e.message}`);
   }
