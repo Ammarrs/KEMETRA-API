@@ -34,7 +34,6 @@ const db_connection = async () => {
       .catch((e) => {
         cashed_connection = null;
         console.log(e.message);
-        throw new error();
       });
   } catch (e) {
     console.log(`DB disconnected due to  ${e.message}`);
