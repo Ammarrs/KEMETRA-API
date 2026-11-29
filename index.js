@@ -4,6 +4,8 @@ require("dotenv").config();
 const mongoose = require("mongoose");
 const stories_router = require("./routes/stories/stories.route");
 const app = express();
+const auth_router = require("./routes/auth/auth.routes.js");
+const custom_error = require("./middleware/error.middleware.js");
 app.use(express.json());
 
 const port = process.env.PORT;
@@ -24,6 +26,16 @@ app.use((req, res) => {
     data: null,
   });
 });
+
+
+
+app.use("/api/v1/auth", auth_router)
+
+
+
+
+
+app.use(custom_error)
 
 app.listen(port, (req, res) => {
   console.log("http://localhost:3000/");
