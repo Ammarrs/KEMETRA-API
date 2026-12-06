@@ -7,12 +7,13 @@ const {
   addStory,
   searchStory,
 } = require("../../controllers/story/story.controller");
+const upload = require("../../middlewares/multer.middleware");
 
 const stories_router = express.Router();
 
 stories_router.get("/", getAllStories); //get all stories
 stories_router.get("/:id", getSingleStory); //get all stories
-stories_router.post("/add", addStory); //get all stories
+stories_router.post("/add", upload.single("story_cover"), addStory); //get all stories
 stories_router.patch("/:id", updateStory); //get all stories
 stories_router.delete("/:id", deleteStory); //get all stories
 stories_router.get("/search", searchStory); //get all stories
