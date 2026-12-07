@@ -1,4 +1,4 @@
-const cloudinary = require("../config/cloudinary.js");
+const cloudinary = require("../../config/cloudinary.js");
 const uploadImage = (buffer, folder) => {
   return new Promise((res, rej) => {
     const stream = cloudinary.uploader.upload_stream(
@@ -15,7 +15,7 @@ const uploadImage = (buffer, folder) => {
       },
     );
 
-    stream.end(buffer)
+    stream.end(buffer);
   })
     .then()
     .catch();
