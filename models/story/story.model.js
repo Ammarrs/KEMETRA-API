@@ -7,7 +7,7 @@ const storySchema = new Schema(
       type: [String, "story title must be string"],
       required: [true, "story title is required"],
       minLength: 3,
-      maxLength: 20,
+      maxLength: 50,
       trim: true,
     },
     story_era: {

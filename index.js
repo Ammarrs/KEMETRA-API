@@ -1,4 +1,5 @@
 const { db_connection } = require("./config/db");
+const cors = require("cors");
 const express = require("express");
 require("dotenv").config();
 const mongoose = require("mongoose");
@@ -10,6 +11,21 @@ const port = process.env.PORT;
 const db = process.env.DB;
 
 db_connection();
+
+const allowedFront = [process.env.STATUS === "development" ? "https://localhost:5173" : ""]
+
+app.use(cors({
+  origin: (front_origin, next) => {
+    if(!front_origin) {
+      return next(null, true)
+    }
+    if(allowedFront.includes(front_origin)) {
+      return next(null, true)
+    }
+
+    return next(new Error("blocked access"))
+  }
+}))
 
 app.get("/", (req, res) => {
   res.send("Welcome to Home");

@@ -5,11 +5,19 @@ const deleteImage = require("../../services/cloudinary/delete_image.service.js")
 
 const getAllStories = async (req, res) => {
   try {
-    const allStories = await STORY.find({});
+    const { limit = 10, page = 1 } = req.query;
+    const storiesNum = await STORY.countDocuments();
+    const totalPages = Math.ceil(storiesNum / limit);
+    const skip = (page - 1) * limit;
+    const allStories = await STORY.find({}).limit(limit).skip(skip);
     res.status(200).json({
       status: 200,
       message: "stories fetched successfully",
-      data: allStories,
+      data: {
+        page,
+        totalPages,
+        allStories,
+      },
     });
   } catch (e) {
     console.log(e.message);
@@ -247,7 +255,7 @@ const deleteStory = async (req, res) => {
         );
       }
     }
-    
+
     return res.status(200).json({
       status: 200,
       message: "story deleted successfully",
