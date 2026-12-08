@@ -4,6 +4,8 @@ const express = require("express");
 require("dotenv").config();
 const mongoose = require("mongoose");
 const stories_router = require("./routes/stories/stories.route");
+const temple_router = require("./routes/tour/temple.routes.js")
+const scene_router = require("./routes/tour/scene.routes.js")
 const app = express();
 app.use(express.json());
 
@@ -32,6 +34,8 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/v1/stories", stories_router);
+app.use("/api/v1/temples", temple_router);
+app.use("/api/v1/scenes", scene_router);
 
 app.use((req, res) => {
   return res.status(404).json({

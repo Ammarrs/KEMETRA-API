@@ -16,9 +16,7 @@ const uploadImage = (buffer, folder) => {
     );
 
     stream.end(buffer);
-  })
-    .then()
-    .catch();
+  });
 };
 
 module.exports = uploadImage;
