@@ -7,6 +7,9 @@ const stories_router = require("./routes/stories/stories.route");
 const temple_router = require("./routes/tour/temple.routes.js")
 const scene_router = require("./routes/tour/scene.routes.js")
 const app = express();
+const auth_router = require("./routes/auth/auth.routes.js");
+const settings_routes = require("./routes/settings/settings.routes.js");
+const custom_error = require("./middleware/error.middleware.js");
 app.use(express.json());
 
 const port = process.env.PORT;
@@ -36,6 +39,8 @@ app.get("/", (req, res) => {
 app.use("/api/v1/stories", stories_router);
 app.use("/api/v1/temples", temple_router);
 app.use("/api/v1/scenes", scene_router);
+app.use("/api/v1/auth", auth_router)
+app.use("/api/v1/settings", settings_routes);
 
 app.use((req, res) => {
   return res.status(404).json({
@@ -44,6 +49,14 @@ app.use((req, res) => {
     data: null,
   });
 });
+
+
+
+
+
+
+
+app.use(custom_error)
 
 app.listen(port, (req, res) => {
   console.log("http://localhost:3000/");
