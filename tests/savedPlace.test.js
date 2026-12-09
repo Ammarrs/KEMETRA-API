@@ -43,7 +43,7 @@ function next(error) {
 
 // TEST GET SAVED PLACES
 
-test("User can view their saved places", async (t) => {
+test("User can view their published saved places", async (t) => {
   const mockPlaces = [
     {
       user: USER_ID,
@@ -59,8 +59,13 @@ test("User can view their saved places", async (t) => {
     assert.deepEqual(filter, { user: USER_ID });
 
     return {
-      populate(path) {
-        assert.equal(path, "temple");
+      populate(options) {
+        assert.equal(options.path, "temple");
+
+        assert.deepEqual(options.match, {
+          isPublished: true,
+        });
+
         return this;
       },
 
@@ -77,10 +82,7 @@ test("User can view their saved places", async (t) => {
 
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.data.length, 1);
-  assert.equal(
-    res.body.data[0].temple.name,
-    "Karnak Temple"
-  );
+  assert.equal(res.body.data[0].temple.name, "Karnak Temple");
 });
 
 // TEST EMPTY SAVED PLACES
@@ -104,9 +106,9 @@ test("User with no saved places receives an empty list", async (t) => {
   assert.deepEqual(res.body.data, []);
 });
 
-// TEST DELETED TEMPLES
+// TEST UNAVAILABLE TEMPLES
 
-test("Deleted temples are excluded from saved places", async (t) => {
+test("Deleted or unpublished temples are excluded from saved places", async (t) => {
   t.mock.method(SavedPlace, "find", () => ({
     populate() {
       return this;
@@ -129,14 +131,23 @@ test("Deleted temples are excluded from saved places", async (t) => {
 
 // TEST SAVE PLACE
 
-test("User can save a place", async (t) => {
-  t.mock.method(Temple, "findById", async () => ({
-    _id: TEMPLE_ID,
-  }));
+test("User can save a published place", async (t) => {
+  t.mock.method(Temple, "findOne", async (filter) => {
+    assert.deepEqual(filter, {
+      _id: TEMPLE_ID,
+      isPublished: true,
+    });
+
+    return {
+      _id: TEMPLE_ID,
+      isPublished: true,
+    };
+  });
 
   t.mock.method(SavedPlace, "create", async (data) => {
     assert.equal(data.user, USER_ID);
     assert.equal(data.temple, TEMPLE_ID);
+
     return data;
   });
 
@@ -158,23 +169,41 @@ test("Invalid temple ID is rejected", async () => {
   assert.equal(res.statusCode, 400);
 });
 
-// TEST MISSING TEMPLE
+// TEST MISSING OR UNPUBLISHED TEMPLE
 
-test("Nonexistent temple cannot be saved", async (t) => {
-  t.mock.method(Temple, "findById", async () => null);
+test("Missing or unpublished temple cannot be saved", async (t) => {
+  t.mock.method(Temple, "findOne", async (filter) => {
+    assert.deepEqual(filter, {
+      _id: TEMPLE_ID,
+      isPublished: true,
+    });
+
+    return null;
+  });
+
+  const createMock = t.mock.method(
+    SavedPlace,
+    "create",
+    async () => {
+      throw new Error("Temple should not be saved");
+    }
+  );
 
   const res = createResponse();
 
   await savePlace(createRequest(), res, next);
 
   assert.equal(res.statusCode, 404);
+  assert.equal(res.body.message, "Published temple not found");
+  assert.equal(createMock.mock.callCount(), 0);
 });
 
 // TEST DUPLICATE PLACE
 
 test("Duplicate saved place is rejected", async (t) => {
-  t.mock.method(Temple, "findById", async () => ({
+  t.mock.method(Temple, "findOne", async () => ({
     _id: TEMPLE_ID,
+    isPublished: true,
   }));
 
   t.mock.method(SavedPlace, "create", async () => {
@@ -197,8 +226,11 @@ test("User can remove a saved place", async (t) => {
     SavedPlace,
     "findOneAndDelete",
     async (filter) => {
-      assert.equal(filter.user, USER_ID);
-      assert.equal(filter.temple, TEMPLE_ID);
+      assert.deepEqual(filter, {
+        user: USER_ID,
+        temple: TEMPLE_ID,
+      });
+
       return filter;
     }
   );

@@ -11,7 +11,11 @@ const getSavedPlaces = async (req, res, next) => {
     const savedPlaces = await SavedPlace.find({
       user: userId,
     })
-      .populate("temple", "name slug description location period thumbnail")
+      .populate({
+        path: "temple",
+        match: { isPublished: true },
+        select: "name slug description location period thumbnail",
+      })
       .sort({ createdAt: -1 });
 
     return res.status(200).json({
@@ -39,12 +43,15 @@ const savePlace = async (req, res, next) => {
       });
     }
 
-    const temple = await Temple.findById(templeId);
+    const temple = await Temple.findOne({
+      _id: templeId,
+      isPublished: true,
+    });
 
     if (!temple) {
       return res.status(404).json({
         status: 404,
-        message: "Temple not found",
+        message: "Published temple not found",
         data: null,
       });
     }
