@@ -3,13 +3,14 @@ const cors = require("cors");
 const express = require("express");
 require("dotenv").config();
 const mongoose = require("mongoose");
-const stories_router = require("./routes/stories/stories.route");
+const stories_router = require("./routes/stories/stories.routes.js");
 const temple_router = require("./routes/tour/temple.routes.js")
 const scene_router = require("./routes/tour/scene.routes.js")
 const app = express();
 const auth_router = require("./routes/auth/auth.routes.js");
 const settings_routes = require("./routes/settings/settings.routes.js");
 const custom_error = require("./middleware/error.middleware.js");
+const overview_router = require("./routes/dashboard/overview.routes.js");
 app.use(express.json());
 
 const port = process.env.PORT;
@@ -51,6 +52,7 @@ app.use("/api/v1/temples", temple_router);
 app.use("/api/v1/scenes", scene_router);
 app.use("/api/v1/auth", auth_router)
 app.use("/api/v1/settings", settings_routes);
+app.use("/api/v1/admin/dashboard", overview_router);
 
 app.use((req, res) => {
   return res.status(404).json({
