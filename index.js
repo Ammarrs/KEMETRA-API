@@ -24,22 +24,23 @@ app.use(async (req, res, next) => {
   }
 });
 
-const allowedFront = [process.env.STATUS === "development" ? "http://localhost:5173" : "",
-  process.env.FRONT_URL
-]
+const allowedFront = [
+  "http://localhost:5173",
+  process.env.FRONT_URL?.replace(/\/$/, ""),
+].filter(Boolean);
 
-app.use(cors({
-  origin: (front_origin, next) => {
-    if(!front_origin) {
-      return next(null, true)
-    }
-    if(allowedFront.includes(front_origin)) {
-      return next(null, true)
-    }
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedFront.includes(origin)) {
+        return callback(null, true);
+      }
 
-    return next(new Error("blocked access"))
-  }
-}))
+      console.log("Blocked Origin:", origin);
+      return callback(new Error("Blocked by CORS"));
+    },
+  })
+);
 
 app.get("/", (req, res) => {
   res.send("Welcome to Home");
