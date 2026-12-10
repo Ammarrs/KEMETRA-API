@@ -12,9 +12,18 @@ app.use(express.json());
 const port = process.env.PORT;
 const db = process.env.DB;
 
-db_connection();
+app.use(async (req, res, next) => {
+  try {
+    await db_connection();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
 
-const allowedFront = [process.env.STATUS === "development" ? "https://localhost:5173" : ""]
+const allowedFront = [process.env.STATUS === "development" ? "http://localhost:5173" : "",
+  process.env.FRONT_URL
+]
 
 app.use(cors({
   origin: (front_origin, next) => {
