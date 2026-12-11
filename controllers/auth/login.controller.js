@@ -1,12 +1,10 @@
-
-// const USER = require("../../models/user/user.model.js");
+//const USER = require("../../models/user/user.model.js");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 require("dotenv").config();
 
 const login = async (req, res, next) => {
   try {
-
     const { email, password } = req.body;
 
     if (!email || !password) {
@@ -42,12 +40,15 @@ const login = async (req, res, next) => {
         data: null,
       });
     }
-    const secret = process.env.secret_key
+    const secret = process.env.secret_key;
 
-    const token = jwt.sign({
-      id: user._id,
-      role: user.role
-    }, secret);
+    const token = jwt.sign(
+      {
+        id: user._id,
+        role: user.role,
+      },
+      secret,
+    );
 
     return res.status(200).json({
       status: 200,
@@ -60,9 +61,8 @@ const login = async (req, res, next) => {
         token,
       },
     });
-
   } catch (e) {
-    next(e)
+    next(e);
   }
 };
 
