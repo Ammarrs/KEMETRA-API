@@ -1,4 +1,4 @@
-const USER = require("../../models/user/user.model");
+const USER = require("../../models/user/user.model.js");
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
