@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const express = require("express");
 const jwt = require("jsonwebtoken");
 
+const USER = require("../models/user/user.model.js");
 const profileRouter = require("../routes/profile/profile.routes.js");
 
 const TEST_SECRET = "local-profile-test-secret";
@@ -36,10 +37,27 @@ test.after(async () => {
   }
 });
 
+// GENERATE TEST TOKEN
+
+const generateToken = () => {
+  return jwt.sign(
+    {
+      id: TEST_USER_ID,
+      role: "user",
+    },
+    TEST_SECRET,
+    {
+      expiresIn: "5m",
+    }
+  );
+};
+
 // TEST PROTECTED ROUTES
 
 const protectedRoutes = [
   ["GET", "/"],
+  ["PATCH", "/"],
+  ["PATCH", "/image"],
   ["GET", "/saved-places"],
   ["POST", `/saved-places/${TEST_ITEM_ID}`],
   ["DELETE", `/saved-places/${TEST_ITEM_ID}`],
@@ -101,23 +119,32 @@ test("Profile rejects expired token", async () => {
   assert.equal(response.status, 401);
 });
 
-// TEST VALID TOKEN
+// TEST GET PROFILE
 
-test("Profile accepts valid token", async () => {
-  const token = jwt.sign(
-    {
-      id: TEST_USER_ID,
-      role: "user",
+test("Profile returns user data with valid token", async (t) => {
+  const mockUser = {
+    _id: TEST_USER_ID,
+    name: "Test User",
+    email: "test@example.com",
+    location: "Cairo",
+    profileImage: {
+      image_url: "",
+      image_id: "",
     },
-    TEST_SECRET,
-    {
-      expiresIn: "5m",
-    }
-  );
+    createdAt: new Date("2026-01-01"),
+  };
+
+  t.mock.method(USER, "findById", (id) => {
+    assert.equal(id, TEST_USER_ID);
+
+    return {
+      select: async () => mockUser,
+    };
+  });
 
   const response = await fetch(baseUrl, {
     headers: {
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${generateToken()}`,
     },
   });
 
@@ -125,4 +152,97 @@ test("Profile accepts valid token", async () => {
 
   assert.equal(response.status, 200);
   assert.equal(data.data.id, TEST_USER_ID);
+  assert.equal(data.data.fullName, "Test User");
+  assert.equal(data.data.email, "test@example.com");
+  assert.equal(data.data.location, "Cairo");
+  assert.equal(data.data.password, undefined);
+});
+
+// TEST USER NOT FOUND
+
+test("Profile returns 404 when user does not exist", async (t) => {
+  t.mock.method(USER, "findById", () => ({
+    select: async () => null,
+  }));
+
+  const response = await fetch(baseUrl, {
+    headers: {
+      Authorization: `Bearer ${generateToken()}`,
+    },
+  });
+
+  assert.equal(response.status, 404);
+});
+
+// TEST UPDATE PROFILE
+
+test("Profile updates user details", async (t) => {
+  t.mock.method(USER, "findByIdAndUpdate", (id, update, options) => {
+    assert.equal(id, TEST_USER_ID);
+    assert.equal(update.$set.name, "Updated User");
+    assert.equal(update.$set.location, "Giza");
+    assert.equal(options.runValidators, true);
+
+    return {
+      select: async () => ({
+        _id: TEST_USER_ID,
+        name: "Updated User",
+        email: "test@example.com",
+        location: "Giza",
+        profileImage: {
+          image_url: "",
+          image_id: "",
+        },
+        createdAt: new Date("2026-01-01"),
+      }),
+    };
+  });
+
+  const response = await fetch(baseUrl, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${generateToken()}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      fullName: "Updated User",
+      location: "Giza",
+    }),
+  });
+
+  const data = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(data.data.fullName, "Updated User");
+  assert.equal(data.data.location, "Giza");
+});
+
+// TEST INVALID EMAIL
+
+test("Profile rejects invalid email", async () => {
+  const response = await fetch(baseUrl, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${generateToken()}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      email: "invalid-email",
+    }),
+  });
+
+  assert.equal(response.status, 400);
+});
+
+// TEST MISSING PROFILE IMAGE
+
+test("Profile rejects missing image", async () => {
+  const response = await fetch(`${baseUrl}/image`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${generateToken()}`,
+    },
+  });
+
+  assert.equal(response.status, 400);
 });

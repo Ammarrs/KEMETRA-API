@@ -2,9 +2,16 @@ const express = require("express");
 
 const authentcation = require("../../middleware/authentcation.middleware.js");
 
+const upload = require("../../middlewares/multer.middleware.js");
+
 const {
   getProfile,
+  updateProfile,
 } = require("../../controllers/profile/profile.controller.js");
+
+const {
+  updateProfileImage,
+} = require("../../controllers/profile/profileImage.controller.js");
 
 const {
   getSavedPlaces,
@@ -28,6 +35,17 @@ const router = express.Router();
 // PROFILE
 
 router.get("/", authentcation, getProfile);
+
+router.patch("/", authentcation, updateProfile);
+
+// PROFILE IMAGE
+
+router.patch(
+  "/image",
+  authentcation,
+  upload.single("image"),
+  updateProfileImage
+);
 
 // SAVED PLACES
 
