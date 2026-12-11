@@ -17,14 +17,14 @@ const login = async (req, res, next) => {
       });
     }
 
-    const user = await USER.findOne({ email });
-    // const user = {
-    //   _id: 5,
-    //   name: "jovan",
-    //   email: "jovanraafat@gmail.com",
-    //   role: "user",
-    //   password: "12345678"
-    // }
+    // const user = await USER.findOne({ email });
+    const user = {
+      _id: 5,
+      name: "jovan",
+      email: "jovanraafat@gmail.com",
+      role: "user",
+      password: "12345678"
+    }
     if (!user) {
       return res.status(401).json({
         status: 401,
@@ -33,7 +33,8 @@ const login = async (req, res, next) => {
       });
     }
 
-    const isMatch = await bcrypt.compare(password, user.password);
+    // const isMatch = await bcrypt.compare(password, user.password);
+    const isMatch = password === user.password
 
     if (!isMatch) {
       return res.status(401).json({

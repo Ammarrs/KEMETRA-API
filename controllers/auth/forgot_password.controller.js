@@ -16,16 +16,14 @@ const forgot_password = async (req, res, next) => {
         data: null,
       });
     }
-
-    const user = await USER.findOne({
-      email: email.trim().toLowerCase(),
-    });
-
-    const response = {
-      status: 200,
-      message: "If the account exists, a verification code has been sent.",
-      data: null,
-    };
+    // const user = await USER.findOne({ email });
+    const user = {
+      _id: "5",
+      name: "jovan",
+      email: "jovanraafat10@gmail.com",
+      role: "user",
+      password: "12345678"
+    }
 
     if (!user) {
       return res.status(200).json(response);

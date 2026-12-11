@@ -3,8 +3,9 @@ const mongoose = require("mongoose");
 const reset_code_schema = new mongoose.Schema(
   {
     user: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "USER",
+      // type: mongoose.Schema.Types.ObjectId,
+      // ref: "users",
+      type: String,
       required: true,
       unique: true,
     },
