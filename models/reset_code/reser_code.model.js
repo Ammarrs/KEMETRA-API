@@ -4,7 +4,7 @@ const reset_code_schema = new mongoose.Schema(
   {
     user: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "USER",
+      ref: "users",
       // type: String,
       required: true,
       unique: true,
