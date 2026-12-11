@@ -16,7 +16,7 @@ const forgot_password = async (req, res, next) => {
     }
     // const user = await USER.findOne({ email });
     const user = {
-      _id: 5,
+      _id: "5",
       name: "jovan",
       email: "jovanraafat10@gmail.com",
       role: "user",
@@ -31,7 +31,6 @@ const forgot_password = async (req, res, next) => {
       });
     }
     const code = String(randomInt(0, 1000000)).padStart(6, "0");
-    console.log(code);
 
     await sendEmail({
       to: user.email,
