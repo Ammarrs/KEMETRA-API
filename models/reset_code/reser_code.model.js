@@ -5,21 +5,26 @@ const reset_code_schema = new mongoose.Schema(
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "USER",
-      // type: String,
       required: true,
       unique: true,
     },
+
     code: {
       type: String,
-      required: true
+      required: true,
     },
+
     attempts: {
       type: Number,
-      default: 0
+      default: 0,
     },
   },
   { timestamps: true }
 );
-reset_code_schema.index({ createdAt: 1 }, { expireAfterSeconds: 600 });
+
+reset_code_schema.index(
+  { createdAt: 1 },
+  { expireAfterSeconds: 600 }
+);
 
 module.exports = mongoose.model("ResetCode", reset_code_schema);

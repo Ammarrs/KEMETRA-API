@@ -1,4 +1,3 @@
-
 const { randomInt } = require("crypto");
 const bcrypt = require("bcryptjs");
 
@@ -22,29 +21,30 @@ const forgot_password = async (req, res, next) => {
       email: email.trim().toLowerCase(),
     });
 
-    // Do not reveal whether an email is registered.
+    const response = {
+      status: 200,
+      message: "If the account exists, a verification code has been sent.",
+      data: null,
+    };
+
     if (!user) {
-      return res.status(200).json({
-        status: 200,
-        message: "If the account exists, a verification code has been sent.",
-        data: null,
-      });
+      return res.status(200).json(response);
     }
 
-    // Generate a 6-digit verification code.
     const code = String(randomInt(0, 1000000)).padStart(6, "0");
 
-    // Hash the code before storing it.
     const hashed_code = await bcrypt.hash(code, 10);
 
-    // Save or replace the user's previous reset code.
+    const now = new Date();
+
     const resetRecord = await ResetCode.findOneAndUpdate(
       { user: user._id },
       {
         $set: {
           code: hashed_code,
           attempts: 0,
-          createdAt: new Date(),
+          createdAt: now,
+          updatedAt: now,
         },
       },
       {
@@ -52,6 +52,7 @@ const forgot_password = async (req, res, next) => {
         upsert: true,
         runValidators: true,
         setDefaultsOnInsert: true,
+        timestamps: false,
       }
     );
 
@@ -74,15 +75,15 @@ KEMETRA Team
 `,
       });
     } catch (emailError) {
-      await ResetCode.deleteOne({ _id: resetRecord._id });
+      await ResetCode.deleteOne({
+        _id: resetRecord._id,
+        code: hashed_code,
+      });
+
       throw emailError;
     }
 
-    return res.status(200).json({
-      status: 200,
-      message: "If the account exists, a verification code has been sent.",
-      data: null,
-    });
+    return res.status(200).json(response);
 
   } catch (error) {
     next(error);

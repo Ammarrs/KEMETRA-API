@@ -5,7 +5,7 @@ const settingsSchema = new mongoose.Schema(
   {
     user: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "USER",
+      ref: "users",
       required: true,
       unique: true,
     },
