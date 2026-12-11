@@ -23,11 +23,13 @@ const db = process.env.DB;
 
 db_connection();
 
-const allowedFront = [
+const allowedFront =
   process.env.STATUS === "development"
-    ? "https://localhost:5173"
-    : ""
-];
+    ? [
+        "http://localhost:5173",
+        "https://localhost:5173",
+      ]
+    : [];
 
 app.use(cors({
   origin: (front_origin, next) => {
@@ -64,7 +66,7 @@ app.use((req, res) => {
 
 app.use(custom_error);
 
-app.listen(port, (req, res) => {
+app.listen(port, () => {
   console.log("http://localhost:3000/");
   console.log(`server running on port ${port}`);
 });
