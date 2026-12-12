@@ -24,7 +24,10 @@ const allowedFront = [
         "http://localhost:5174",
         "https://localhost:5174",
       ]
-    : []),
+    : [
+        "https://kemetra-gilt.vercel.app",
+        "https://kemetra-an9slqo4m-ammarrs-projects.vercel.app",
+      ]),
   process.env.FRONT_URL?.replace(/\/+$/, ""),
 ].filter(Boolean);
 
@@ -38,7 +41,7 @@ app.use(
       console.log("Blocked Origin:", origin);
       return callback(new Error("Blocked by CORS"));
     },
-  })
+  }),
 );
 
 app.use(express.json());
