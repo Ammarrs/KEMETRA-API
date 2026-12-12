@@ -1,8 +1,17 @@
+
 const USER = require("../../models/user/user.model.js");
 const bcrypt = require("bcryptjs");
 
 const register = async (req, res, next) => {
   try {
+    if (!req.body) {
+      return res.status(400).json({
+        status: 400,
+        message: "Content can not be empty!",
+        data: null,
+      });
+    }
+
     const { name, email, password, heritageStoriesUpdates } = req.body;
 
     if (!name || !email || !password) {
@@ -25,10 +34,24 @@ const register = async (req, res, next) => {
       });
     }
 
-    if (password.length < 8) {
+    if (
+      heritageStoriesUpdates !== undefined &&
+      typeof heritageStoriesUpdates !== "boolean"
+    ) {
       return res.status(400).json({
         status: 400,
-        message: "Password must be at least 8 characters",
+        message: "heritageStoriesUpdates must be a boolean",
+        data: null,
+      });
+    }
+
+    if (
+      password.length < 12 ||
+      Buffer.byteLength(password, "utf8") > 72
+    ) {
+      return res.status(400).json({
+        status: 400,
+        message: "Password must be at least 12 characters and no more than 72 bytes",
         data: null,
       });
     }
@@ -82,6 +105,14 @@ const register = async (req, res, next) => {
       },
     });
   } catch (e) {
+    if (e.code === 11000) {
+      return res.status(409).json({
+        status: 409,
+        message: "Email already exists",
+        data: null,
+      });
+    }
+
     next(e);
   }
 };
