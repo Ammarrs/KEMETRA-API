@@ -5,6 +5,7 @@ require("dotenv").config();
 
 const stories_router = require("./routes/stories/stories.routes.js");
 const timeline_router = require("./routes/timeline/timeline.routes.js");
+const Places_router = require("./routes/places/places.routes.js");
 const temple_router = require("./routes/tour/temple.routes.js");
 const scene_router = require("./routes/tour/scene.routes.js");
 const auth_router = require("./routes/auth/auth.routes.js");
@@ -68,6 +69,7 @@ app.get("/", (req, res) => {
 
 app.use("/api/v1/stories", stories_router);
 app.use("/api/v1/timeline", timeline_router);
+app.use("/api/v1/places", Places_router);
 app.use("/api/v1/temples", temple_router);
 app.use("/api/v1/scenes", scene_router);
 app.use("/api/v1/auth", auth_router);
