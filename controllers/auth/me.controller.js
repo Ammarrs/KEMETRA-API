@@ -1,21 +1,21 @@
 
-// const USER = require("../../models/user/user.model.js");
+const USER = require("../../models/user/user.model.js");
 require("dotenv").config();
 
 const login = async (req, res, next) => {
   try {
 
-    // const { id, role } = req.user_info;
+    const { id, role } = req.user_info;
 
 
-    // const user = await USER.findOne({ _id:id });
-    const user = {
-      _id: 5,
-      name: "jovan",
-      email: "jovanraafat@gmail.com",
-      role: "user",
-      password: "12345678"
-    }
+    const user = await USER.findOne({ _id: id });
+    // const user = {
+    //   _id: 5,
+    //   name: "jovan",
+    //   email: "jovanraafat@gmail.com",
+    //   role: "user",
+    //   password: "12345678"
+    // }
     if (!user) {
       return res.status(404).json({
         status: 404,
