@@ -27,7 +27,10 @@ const allowedFront = [
         "https://localhost:5174",
         "https://localhost:3000",
       ]
-    : []),
+    : [
+        "https://kemetra-gilt.vercel.app",
+        "https://kemetra-an9slqo4m-ammarrs-projects.vercel.app",
+      ]),
   process.env.FRONT_URL?.replace(/\/+$/, ""),
 ].filter(Boolean);
 
