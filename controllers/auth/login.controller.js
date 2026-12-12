@@ -1,5 +1,5 @@
 
-// const USER = require("../../models/user.model");
+// const USER = require("../../models/user/user.model.js");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 require("dotenv").config();
@@ -33,7 +33,8 @@ const login = async (req, res, next) => {
       });
     }
 
-    const isMatch = await bcrypt.compare(password, user.password);
+    // const isMatch = await bcrypt.compare(password, user.password);
+    const isMatch = password === user.password
 
     if (!isMatch) {
       return res.status(401).json({

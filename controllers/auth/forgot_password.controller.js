@@ -1,0 +1,91 @@
+const { randomInt } = require("crypto");
+const bcrypt = require("bcryptjs");
+
+const USER = require("../../models/user/user.model.js");
+const ResetCode = require("../../models/reset_code/reser_code.model.js");
+const sendEmail = require("../../services/email/send_email.service.js");
+
+const forgot_password = async (req, res, next) => {
+  try {
+    const { email } = req.body || {};
+
+    if (typeof email !== "string" || !email.trim()) {
+      return res.status(400).json({
+        status: 400,
+        message: "Email is required",
+        data: null,
+      });
+    }
+    // const user = await USER.findOne({ email });
+    const user = {
+      _id: "5",
+      name: "jovan",
+      email: "jovanraafat10@gmail.com",
+      role: "user",
+      password: "12345678"
+    }
+
+    if (!user) {
+      return res.status(200).json(response);
+    }
+
+    const code = String(randomInt(0, 1000000)).padStart(6, "0");
+
+    const hashed_code = await bcrypt.hash(code, 10);
+
+    const now = new Date();
+
+    const resetRecord = await ResetCode.findOneAndUpdate(
+      { user: user._id },
+      {
+        $set: {
+          code: hashed_code,
+          attempts: 0,
+          createdAt: now,
+          updatedAt: now,
+        },
+      },
+      {
+        new: true,
+        upsert: true,
+        runValidators: true,
+        setDefaultsOnInsert: true,
+        timestamps: false,
+      }
+    );
+
+    try {
+      await sendEmail({
+        to: user.email,
+        subject: "KEMETRA - Password Reset Code",
+        text: `
+Hello ${user.name || "User"},
+
+We received a request to reset your KEMETRA password.
+
+Your verification code is: ${code}
+
+This code expires in 10 minutes.
+
+If you did not request this code, please ignore this email.
+
+KEMETRA Team
+`,
+      });
+    } catch (emailError) {
+      await ResetCode.deleteOne({
+        _id: resetRecord._id,
+        code: hashed_code,
+      });
+
+      throw emailError;
+    }
+
+    return res.status(200).json(response);
+
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = forgot_password;
