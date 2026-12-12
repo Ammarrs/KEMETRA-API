@@ -25,6 +25,7 @@ const allowedFront = [
         "https://localhost:5173",
         "http://localhost:5174",
         "https://localhost:5174",
+        "https://localhost:3000",
       ]
     : []),
   process.env.FRONT_URL?.replace(/\/+$/, ""),

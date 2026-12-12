@@ -1,7 +1,24 @@
 const mongoose = require("mongoose");
 const TIMELINE = require("../../models/timeline/timeline.model.js");
 
-const fields = ["name", "slug", "period", "category", "subtitle", "description", "landscape", "focus", "closer", "image", "imageDescription", "relatedPlace", "relatedStory", "sourceNote", "certainty", "status", "order"];
+const fields = [
+  "name",
+  "slug",
+  "period",
+  "category",
+  "subtitle",
+  "description",
+  "landscape",
+  "focus",
+  "closer",
+  "imageDescription",
+  "relatedPlace",
+  "relatedStory",
+  "sourceNote",
+  "certainty",
+  "status",
+  "order",
+];
 const requiredFields = ["name", "slug", "period", "category", "subtitle", "description"];
 const send = (res, status, message, data = null) => res.status(status).json({ status, message, data });
 const validId = (id) => mongoose.Types.ObjectId.isValid(id);
