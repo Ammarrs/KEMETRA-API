@@ -38,9 +38,9 @@ const update_me = async (req, res, next) => {
     }
 
     if (updates.email) {
-      const exists = await USER.findOne({
-        email: updates.email,
-      });
+      // const exists = await USER.findOne({
+      //   email: updates.email,
+      // });
       if (exists) {
         return res.status(409).json({
           status: 409,
@@ -49,15 +49,21 @@ const update_me = async (req, res, next) => {
         });
       }
     }
-
-    const user = await USER.findByIdAndUpdate(
-      req.user_info.id,
-      { $set: updates },
-      {
-        returnDocument: "after",
-        runValidators: true
-      }
-    ).select("name email");
+    const user = {
+      name: "JovanRaafat",
+      email: "jovanyraafat5@gmail.com",
+      _id: 5,
+      role: "user",
+      password: "12345678"
+    }
+    // const user = await USER.findByIdAndUpdate(
+    //   req.user_info.id,
+    //   { $set: updates },
+    //   {
+    //     returnDocument: "after",
+    //     runValidators: true
+    //   }
+    // ).select("name email");
 
     if (!user) {
       return res.status(404).json({ status: 404, message: "User not found", data: null });
