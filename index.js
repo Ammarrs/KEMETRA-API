@@ -28,6 +28,7 @@ const allowedFront = [
         "https://localhost:3000",
       ]
     : [
+      "http://localhost:5173",
         "https://kemetra-gilt.vercel.app",
         "https://kemetra-an9slqo4m-ammarrs-projects.vercel.app",
       ]),
